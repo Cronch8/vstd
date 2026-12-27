@@ -1,8 +1,9 @@
 
-#include <stddef.h>
 #include <unistd.h>
+#include "verna.c"
 
-typedef struct {
+
+typedef struct string {
     size_t length;
     char* v;
 } string;
@@ -11,17 +12,21 @@ string S(char* c_string) {
     size_t length = 0;
     while (c_string[length])
         ++length;
-    string str = {};
+    string str = { 0 };
     str.v = c_string;
     str.length = length;
     return str;
 }
 
-void vstd_print_stdout_unsafe(string str) { write(1, str.v, str.length); }
-
-int main() {
-    vstd_print_stdout_unsafe(S("Look ma it's a DIY print function!\n"));
-    vstd_print_stdout_unsafe(S("\n"));
-    vstd_print_stdout_unsafe(S("and it actually works.. wow\n"));
-    return 0;
+char* s(arena ar, string str) {
+    char* c_str = verna_allocate(&ar, str.length + 1);
+    if (c_str != 0)
+    {
+        memcpy(c_str, str.v, str.length + 1);
+        c_str[str.length] = 0;
+        return c_str;
+    }
+    else assert(false);
 }
+
+void vstd_print(string str) { write(1, str.v, str.length); }
